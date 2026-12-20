@@ -15,13 +15,13 @@ homework/
     ...
 ```
 
-The task for each day is in the study plan: https://claude.ai/artifact/XDmNyE2L85UHiHbEaCpyNN
+The task for each day is in `docs/LEARNING.md`, under Day by day.
 
 ## How a check works
 
 When Yash asks you to check a homework, do this in order:
 
-1. Read the day's homework task in the study plan, and his code.
+1. Read the day's homework task in `docs/LEARNING.md`, and his code.
 2. Run it if it runs. Say plainly whether it does what the task asks.
 3. Review correctness first: bugs, edge cases, wrong behaviour.
 4. Review code cleanliness every time: naming, structure, small functions, error handling, type hints, readability.
