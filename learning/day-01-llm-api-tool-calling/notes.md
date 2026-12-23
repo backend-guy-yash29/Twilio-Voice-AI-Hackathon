@@ -98,7 +98,12 @@ Interview questions
 - Input tokens plus `max_tokens` must fit the context window, or the API returns 400 before generating anything. On a call that means dead air.
 - Count first: `POST /v1/messages/count_tokens` (SDK: `client.messages.count_tokens(...)`). Trim when you near your own budget.
 - Trim safely: drop whole turns from the oldest end, keep the list starting with `user`, never split a `tool_use` from its `tool_result`.
+- Cut only at a `user` turn that holds plain text, never one that holds a `tool_result`.
+- A badly placed cut gives a 400 even when the token count is fine: the list starts with `assistant`, or a `tool_result` points at a `tool_use_id` that was dropped.
+- Lost context does not give a 400. The call succeeds and the answer is just vague or wrong.
 - Rolling summary: put "Summary of the call so far: ..." in `system` and keep the last few turns word for word.
+- Run the summary in the background (an `asyncio` task after a turn ends), off the reply path, so the caller never waits on it. If it isn't ready, that turn uses the old history.
+- Trigger it on a token budget (for example 70% via `count_tokens`), not a message count. Each run summarizes the old summary plus the turns being cut, with a small, fast model, and swaps in between turns.
 
 ```bash
 curl https://api.anthropic.com/v1/messages/count_tokens \
@@ -115,6 +120,8 @@ Interview questions
 - What happens when the context overflows? A 400 error, and nothing is generated.
 - How do you keep a long conversation within limits? Trim whole old turns and keep a rolling summary in `system`.
 - What must never be split when trimming? A tool call and its result.
+- Trimming broke the next call with a 400, tokens were fine. Why? The cut left the list starting with `assistant` or orphaned a `tool_result`.
+- When do you run the summary on a live call? In the background, before you need it, never on the reply path.
 
 ## 6. Stop reasons
 
@@ -264,9 +271,18 @@ Interview questions
 - Run parallel tool calls together with `asyncio.gather`.
 - Keep tool results small: they go into history and are resent on every call.
 - Retries: the LLM call on 429/5xx (the SDK does this); a tool only if safe to run twice (reads). Writes need an idempotency key.
+- A timeout means the outcome is unknown, not that the request failed. Retrying a read is safe; retrying a write blindly can do it twice.
+- On a write timeout: look the record up first (by key, or caller and slot). If you can't check, tell the model the result is unknown and not to retry.
+- Idempotency key: your server sends it with the write (often an `Idempotency-Key` header); the receiving server stores seen keys and returns the first result for a repeat.
+- No idempotency support in the API: enforce it in your own DB with a unique constraint, for example on (call, slot).
+- `tool_use_id` alone is a weak key: it catches your own retry of the same block, but a fresh model call to the tool gets a new id.
+- Best key: one per decision. Create `booking_intent_id = uuid4()` when the caller says yes, store it in the call session, reuse it on every retry. A second genuine booking is a new yes and a new key.
+- Gap: a dropped call and a quick call back gives a new session and a new key, so also check for an existing booking (same phone and slot).
 - Log every step: tool name, inputs, result, latency and tokens per turn.
 
 Interview questions
 - How do you make a write tool safe to retry? Send an idempotency key so a repeat does nothing new.
 - Why keep tool results small? They are resent on every later call, adding cost and latency.
 - What do you log in an agent loop? Each tool call's name, inputs, result, latency, plus token usage per turn.
+- A booking API timed out, the code retried, the caller got two bookings. Fix? Idempotency key on the write, and treat the timeout as unknown: check before trying again.
+- How do you tell a retry from a genuine second booking? Tie the key to the caller's confirmation, so only a new yes makes a new key.
