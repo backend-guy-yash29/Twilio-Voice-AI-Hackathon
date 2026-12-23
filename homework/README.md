@@ -1,21 +1,23 @@
 # Homework
 
-Yash writes every file in this folder by hand. Coding agents never write, finish, fix or refactor anything here, unless he asks for that exact change.
+Homework code now lives inside each day's folder under `learning/`. Yash writes every homework file by hand. Coding agents never write, finish, fix or refactor anything in those folders, unless he asks for that exact change.
 
 ## Layout
 
-One folder per study day, named by date and concept:
+Each study day has its own homework folder, next to that day's notes and quiz:
 
 ```
-homework/
-  2026-12-21-tool-calling/
-    main.py
-    notes.md        (optional: his own notes or questions)
-  2026-12-22-async/
-    ...
+learning/
+  day-01-llm-api-tool-calling/
+    homework/
+      README.md     the day's task
+      main.py       his code
+  day-02-async-python/
+    homework/
+      ...
 ```
 
-The task for each day is in `docs/LEARNING.md`, under Day by day.
+The task for each day is in that folder's `homework/README.md`, copied from `docs/LEARNING.md` under Day by day. The index of days is `learning/README.md`.
 
 ## How a check works
 
