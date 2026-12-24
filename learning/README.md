@@ -5,7 +5,8 @@ One folder per study day and concept. Each folder keeps the day's work in separa
 ```
 learning/
   day-NN-topic/
-    notes.md        interview revision notes (bulleted, written after the day is covered)
+    notes.md        interview revision notes (bulleted, written after the day is covered);
+                    on bigger days it is the overview and links to numbered part files (01-*.md, 02-*.md, ...)
     quiz.md         quiz questions, answers given, scores and model answers
     interview-questions.md   what companies ask on the concept, from web research, with short answers
     homework/
@@ -20,4 +21,4 @@ The full day-by-day plan (concept, goal, homework) is in `docs/LEARNING.md`.
 | Day | Folder | Topic | Notes | Quiz | Interview questions | Homework |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | [day-01-llm-api-tool-calling](day-01-llm-api-tool-calling/) | LLM API basics and tool calling | Done | 2 of 3 answered, Q3 open | Done | Not submitted |
-| 2 | [day-02-async-python](day-02-async-python/) | Async Python | In progress | Not started | Not started | Not submitted |
+| 2 | [day-02-async-python](day-02-async-python/) | Async Python | Done (notes.md plus 4 part files) | 10 questions written, not answered | Done | Not submitted |
