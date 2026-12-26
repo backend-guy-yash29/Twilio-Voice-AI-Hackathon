@@ -22,5 +22,6 @@ The full day-by-day plan (concept, goal, homework) is in `docs/LEARNING.md`.
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | [day-01-llm-api-tool-calling](day-01-llm-api-tool-calling/) | LLM API basics and tool calling | Done | 2 of 3 answered, Q3 open | Done | Not submitted |
 | 2 | [day-02-async-python](day-02-async-python/) | Generators and async Python | Done (notes.md, 2 part files, inner-technicalities.md) | 6 questions written, not answered | Done | Not submitted |
+| 3 | [day-03-fastapi-and-websockets](day-03-fastapi-and-websockets/) | FastAPI basics and one WebSocket | Done (notes.md, 8 part files, advanced.md) | 6 questions, answers at the end | Done | Not submitted |
 | 6 | [day-06-communication-patterns](day-06-communication-patterns/) | Communication patterns (with networking basics) | Done (notes.md plus 8 part files) | 10 questions, answers at the end | Done | Not set |
 | 7 | [day-07-api-design](day-07-api-design/) | API design | Done (notes.md plus 10 part files) | 10 questions, answers at the end | Done | Not set |
