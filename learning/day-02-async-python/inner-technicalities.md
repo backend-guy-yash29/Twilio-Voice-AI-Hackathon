@@ -4,10 +4,9 @@ Bullets only, no explanations. Not needed for the first pass. Come back to these
 
 ## Generators, deeper
 
-- `next()` on a fresh generator runs to the first `yield`
+- A generator's `return x` travels in `StopIteration.value`
 - `send(value)`: resume a paused generator and set the value of the `yield` expression
 - `send()` on a fresh generator must be `send(None)` (or `next()` first), otherwise `TypeError`
-- `StopIteration` ends iteration; a generator's `return x` travels in `StopIteration.value`
 - The generator's frame (locals, current line) is kept inside the object while paused
 - `close()` throws `GeneratorExit` at the paused `yield`; `finally` blocks run
 - `throw()` raises an exception inside a paused generator
@@ -18,14 +17,12 @@ Bullets only, no explanations. Not needed for the first pass. Come back to these
 
 ## Coroutines and `await`, deeper
 
-- Calling an `async def` returns a coroutine object; the body doesn't run
-- A coroutine object never awaited: `RuntimeWarning: coroutine ... was never awaited`
+- Writing your own awaitable: any object with `__await__`
+- Top-level `await` in Jupyter and `python -m asyncio`
 - Coroutines are built on the generator machinery (`send()`, `StopIteration`)
 - History: generator-based coroutines, `yield from`, `@asyncio.coroutine` (removed in 3.11), then `async`/`await` (3.5)
 - How `await` passes a pause up the chain and the resume back down
 - Where the real `yield` lives: asyncio's `Future.__await__`
-- Awaitables: coroutines, Tasks, Futures, objects with `__await__`
-- `await` outside `async def` is a `SyntaxError`; top-level await in Jupyter and `python -m asyncio`
 - `await` with nothing waiting underneath is just a call, no switch
 
 ## The event loop, inside
@@ -46,8 +43,7 @@ Bullets only, no explanations. Not needed for the first pass. Come back to these
 - Future: low-level "result not ready yet" object
 - Task: a Future subclass that drives a coroutine on the loop
 - Coroutine vs Task vs Future
-- `asyncio.create_task()`: schedule now, await later
-- Keep a reference to created tasks, or they can be garbage-collected mid-run
+- Why an unreferenced task can vanish: the loop holds only a weak reference, so it can be garbage-collected mid-run
 - Errors in a never-awaited task: "Task exception was never retrieved"
 - `asyncio.wait()` with `FIRST_COMPLETED` / `FIRST_EXCEPTION` / `ALL_COMPLETED`, returns `(done, pending)`
 - `asyncio.as_completed()`: react to results as they finish
@@ -66,8 +62,7 @@ Bullets only, no explanations. Not needed for the first pass. Come back to these
 
 ## Blocking code and other models
 
-- `asyncio.to_thread(func, ...)` (3.9+) for blocking I/O with no async version
-- `loop.run_in_executor(None, func)`; `ProcessPoolExecutor` for CPU work
+- How `asyncio.to_thread` works: the default thread pool executor; `loop.run_in_executor(None, func)`; `ProcessPoolExecutor` for CPU work
 - `asyncio.run(main(), debug=True)` logs steps that hold the loop over 100 ms
 - Concurrency (taking turns) vs parallelism (same instant, many cores)
 - GIL: one thread runs Python bytecode at a time; released during I/O; free-threaded build in 3.13+ (optional)
@@ -90,8 +85,8 @@ Bullets only, no explanations. Not needed for the first pass. Come back to these
 - Asyncio web scraping prep for the onsite [Anthropic, new grad report]
 - Iterators, generators and coroutines round [OpenAI, onsite report]
 - Concurrency primitives in a 75-minute round [OpenAI, onsite reports]
-- What is the difference between coroutines, tasks and futures?
-- `create_task` vs `gather`; `wait` vs `gather`
+- What is the difference between coroutines, tasks and futures, under the hood?
+- `asyncio.wait` vs `gather`
 - How are exceptions handled in asyncio tasks?
 - Explain cancellation and cleanup; what goes wrong if `CancelledError` is swallowed?
 - What is structured concurrency? What changed in asyncio from 3.11?

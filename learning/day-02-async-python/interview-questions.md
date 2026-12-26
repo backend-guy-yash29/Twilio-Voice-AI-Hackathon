@@ -27,6 +27,12 @@ Tags: **[Company]** a source names the company (candidate reports, not official 
   - The part of asyncio that holds paused coroutines and resumes each one when what it waits on is ready. `asyncio.run` starts it. (Internals: inner-technicalities.md.)
 - **"What is the purpose of `asyncio.run()`?"** [Practice]
   - The entry point from normal code: starts the event loop, runs your main coroutine to the end, then cleans up.
+- **"What is an awaitable? What can you put after `await`?"** [Practice]
+  - An object that can pause and tell the event loop when it's ready: coroutines, Tasks and Futures. Plain values and normal function results can't be awaited.
+- **"What happens with `await time.sleep(1)`?"** [Common]
+  - `time.sleep(1)` runs first as a normal call and blocks the thread for 1 s, returns `None`, then `await None` raises `TypeError`. Use `await asyncio.sleep(1)`.
+- **"How does `asyncio.gather()` differ from `asyncio.create_task()`?"** [Practice]
+  - `gather` starts several awaitables and waits for all of them right there, returning results in order. `create_task` schedules one coroutine to start in the background and returns a Task you await later.
 - **"Why use `gather` over sequential awaits?"** [Practice]
   - Sequential awaits take the sum of the waits; `gather` runs them together and takes about the longest one. Results come back in order.
 - **"`asyncio.sleep()` vs `time.sleep()`?"** [Practice]

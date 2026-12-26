@@ -29,7 +29,68 @@ print(next(g))   # 1
 print(next(g))   # 2
 ```
 
-## 2. Why use them: one item at a time
+## 2. Step by step: what runs when
+
+- Calling the generator function only builds the object. Not a single line of the body runs yet.
+- The first `next()` runs from the top of the body to the first `yield`, then pauses.
+- Each later `next()` resumes from the line **after** the last `yield` and runs to the next one.
+- Local variables keep their values between pauses, because the paused function is kept alive inside the generator object.
+- When the body runs off the end, `next()` raises `StopIteration`. That's Python's signal for "no more values".
+
+```python
+def letters():
+    print("  start")
+    yield "a"
+    print("  middle")
+    yield "b"
+    print("  end")
+
+g = letters()
+print("created")      # created         (body hasn't run)
+print(next(g))        #   start
+                      # a
+print(next(g))        #   middle
+                      # b
+try:
+    next(g)           #   end
+except StopIteration:
+    print("StopIteration: no more values")
+# StopIteration: no more values
+```
+
+## 3. How a `for` loop uses a generator
+
+- A `for` loop calls `next()` for you on each round.
+- When it gets `StopIteration`, it ends the loop quietly. That's why you never see the error in a normal loop.
+- So these two are the same thing:
+
+```python
+def count_up(n):
+    i = 1
+    while i <= n:
+        yield i
+        i += 1
+
+for x in count_up(2):
+    print(x)
+# 1
+# 2
+
+# what the for loop does for you:
+g = count_up(2)
+while True:
+    try:
+        x = next(g)
+    except StopIteration:
+        break
+    print(x)
+# 1
+# 2
+```
+
+- Anything that loops over items accepts a generator: `list(g)`, `sum(g)`, `max(g)`, `"".join(g)`.
+
+## 4. Why use them: one item at a time
 
 - A list holds every item in memory at once. A generator makes one item, hands it over, then makes the next.
 - So memory stays flat however big the data is. This is called being **lazy**.
@@ -46,7 +107,7 @@ print(sys.getsizeof(squares_gen))    # 200      (a few hundred bytes)
 print(sum(squares_gen))              # 333332833333500000
 ```
 
-## 3. Where they're used
+## 5. Where they're used
 
 - **Reading big files** line by line: logs, CSV, JSONL datasets. A file object already gives one line at a time.
 - **Data pipelines:** read, then clean, then batch. Each step is a generator feeding the next, so only a few items are in memory at once.
@@ -81,7 +142,7 @@ for b in batches(clean(raw), 2):
 # ['baz']
 ```
 
-## 4. One catch: you can use it once
+## 6. One catch: you can use it once
 
 - A generator runs forward only. After it's finished, looping over it again gives nothing.
 - Need the data twice? Call the generator function again, or keep a list.
@@ -95,7 +156,8 @@ print(list(g))   # []
 ## Revision bullets
 
 - `yield` in a function makes it a generator function; calling it returns a generator object, and nothing runs yet.
-- Each `next()` (or loop step) runs to the next `yield`, hands out a value, pauses, and remembers its place.
+- Each `next()` (or loop step) runs to the next `yield`, hands out a value, pauses, and remembers its place and local variables.
+- When the body ends, `next()` raises `StopIteration`; a `for` loop catches it and stops.
 - Lazy: one item at a time, so memory stays flat. Lists build everything up front.
 - `(x for x in ...)` is a generator expression.
 - Used for big files, data pipelines, batching, paging APIs, streaming.

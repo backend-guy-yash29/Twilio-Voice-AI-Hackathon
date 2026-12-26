@@ -10,6 +10,8 @@ Foundational questions only. Answer them when you're ready; answers, scores and 
 | 4 | Sequential vs together | Open |
 | 5 | Spot the blocking call | Open |
 | 6 | Forgetting `await` | Open |
+| 7 | Awaiting `time.sleep` | Open |
+| 8 | `gather` vs `create_task` | Open |
 
 ## Q1. A 10 GB log file
 
@@ -18,19 +20,20 @@ You need to count the lines that contain `ERROR` in a 10 GB log file. A teammate
 ## Q2. What does this print?
 
 ```python
-def letters():
-    print("start")
-    yield "a"
-    print("middle")
-    yield "b"
+def steps():
+    print("one")
+    yield 1
+    print("two")
+    yield 2
 
-g = letters()
-print("created")
+g = steps()
+print("made g")
 print(next(g))
-print(next(g))
+print(sum(g))
+print(list(g))
 ```
 
-Write the output line by line. Why is `start` not printed when `g = letters()` runs?
+Write the output line by line. Why does `sum(g)` give `2` and not `3`, and why is the last list empty?
 
 ## Q3. Resizing 1,000 images
 
@@ -56,3 +59,11 @@ async def end_call(call_id):
 ```
 
 Transcripts are never saved. What's missing, and what does Python warn you about?
+
+## Q7. `await time.sleep(1)`
+
+A teammate writes `await time.sleep(1)` inside an `async def`, thinking the `await` makes it non-blocking. What happens when it runs, step by step, and what should they write instead?
+
+## Q8. Reply first, save later
+
+After each turn, the agent must reply to the caller and save the transcript. The save takes 1 second and the caller shouldn't wait for it. Would you use `gather` or `create_task`, and why? What's the one thing you must do with the result of `create_task`?
